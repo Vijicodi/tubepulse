@@ -21,6 +21,8 @@ import type {
 import { toSubscriptionStatus, type RazorpaySubscription } from "@/lib/razorpay/schemas";
 import { toPaidPlanKey, type BillingCycle, type PaidPlanKey } from "./plans";
 import { billingStateFrom, FREE_STATE, type BillingState } from "./status";
+import { applyAccessGrant, liveGrant } from "./access";
+import type { AccessGrantRow } from "@/lib/supabase/types";
 
 /**
  * The one place a subscription row is written.
@@ -371,8 +373,21 @@ export const getSubscriptionRow = cache(readSubscriptionRow);
 export async function getBillingState(): Promise<BillingState> {
   const user = await getUser();
   if (!user) return FREE_STATE;
-  return billingStateFrom(await getSubscriptionRow());
+  const [row, grants] = await Promise.all([getSubscriptionRow(), getOwnGrants()]);
+  return applyAccessGrant(billingStateFrom(row), liveGrant(grants));
 }
+
+/**
+ * The signed-in user's tester grants. Under RLS. NEVER THROWS: before
+ * migration 0020 the table does not exist, and that must read as "no grant",
+ * not take down every page (the layout calls this on every click).
+ */
+export const getOwnGrants = cache(async (): Promise<AccessGrantRow[]> => {
+  const supabase = await createServerClient();
+  const { data, error } = await supabase.from("access_grants").select("*");
+  if (error) return [];
+  return data ?? [];
+});
 
 /**
  * The billing page's state, re-checked with Razorpay when the row is still
@@ -402,12 +417,12 @@ export async function getReconciledBillingState(): Promise<BillingState> {
       const { fetchSubscription } = await import("@/lib/razorpay/client");
       await recordSubscription(user.id, await fetchSubscription(row.razorpay_subscription_id));
       // Uncached on purpose: the row was just rewritten above.
-      return billingStateFrom(await readSubscriptionRow());
+      return applyAccessGrant(billingStateFrom(await readSubscriptionRow()), liveGrant(await getOwnGrants()));
     } catch {
       // Razorpay unreachable: show what we have rather than failing the page.
     }
   }
-  return billingStateFrom(row);
+  return applyAccessGrant(billingStateFrom(row), liveGrant(await getOwnGrants()));
 }
 
 /** How many bought scrapes the signed-in user has left. Respects RLS. */
@@ -461,11 +476,24 @@ export async function getQuota(
     .eq("owner_id", ownerId)
     .maybeSingle();
 
-  const state = billingStateFrom(row ?? null);
+  // Live tester access counts as its tier. An error (table not migrated yet)
+  // reads as "no grant" rather than breaking every spending route.
+  const { data: grantRows } = await supabase
+    .from("access_grants")
+    .select("tier, starts_at, ends_at")
+    .eq("owner_id", ownerId);
+  const grant = liveGrant(grantRows ?? [], now);
+  const base = billingStateFrom(row ?? null);
+  const state = applyAccessGrant(base, grant, now);
+  const onGrant = !base.isPaid && state.isPaid;
 
-  // The allowance is anchored to the day the subscription started, so a late
-  // signup does not get two months of scrapes for one payment.
-  const subscriptionStart = state.isPaid && row?.created_at ? new Date(row.created_at) : null;
+  // The allowance is anchored to the day the subscription (or the tester
+  // access) started, so a late signup does not get two months for one.
+  const subscriptionStart = onGrant && grant
+    ? new Date(grant.starts_at)
+    : state.isPaid && row?.created_at
+      ? new Date(row.created_at)
+      : null;
   const periodStart = periodStartFor(now, subscriptionStart);
   const resetsAt = subscriptionStart
     ? periodEndFor(periodStart, new Date(subscriptionStart).getUTCDate())

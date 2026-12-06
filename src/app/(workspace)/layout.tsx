@@ -65,6 +65,7 @@ export default async function WorkspaceLayout({
             cancelAtPeriodEnd={billing?.cancelAtPeriodEnd ?? false}
             currentPeriodEnd={billing?.currentPeriodEnd ?? null}
             subscribedTier={billing?.ownedTier ?? null}
+            testerUntil={billing?.access?.endsAt ?? null}
           />
         ) : null
       }

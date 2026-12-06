@@ -241,6 +241,17 @@ export type PromoRedemptionRow = {
   created_at: string;
 };
 
+/** Free, time-boxed access from a tester code (migration 0020). */
+export type AccessGrantRow = {
+  id: string;
+  owner_id: string;
+  code: string;
+  tier: "creator" | "studio" | "agency";
+  starts_at: string;
+  ends_at: string;
+  created_at: string;
+};
+
 export type SubscriptionRow = {
   id: string;
   owner_id: string;
@@ -336,6 +347,13 @@ export type Database = {
           updated_at?: string;
         };
         Update: Partial<Omit<ProjectRow, Timestamps>>;
+        Relationships: [];
+      };
+      access_grants: {
+        Row: AccessGrantRow;
+        // Written only by the redeem_access_code() function.
+        Insert: never;
+        Update: never;
         Relationships: [];
       };
       subscriptions: {
@@ -549,7 +567,12 @@ export type Database = {
         Relationships: [];
       };
     };
-    Functions: { [_ in never]: never };
+    Functions: {
+      redeem_access_code: {
+        Args: { p_code: string };
+        Returns: { ok: boolean; reason?: string; tier?: string; ends_at?: string; left?: number };
+      };
+    };
     Enums: {
       job_status: JobStatus;
       job_kind: JobKind;

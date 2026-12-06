@@ -80,8 +80,9 @@ export default async function BillingPage() {
   const plan = PLANS[state.planKey];
   // What a switch would hand back for the current plan's unused days, at list
   // price — the real refund is computed from the actual payment at the time.
+  // Tester access has no payment behind it, so there is nothing to refund.
   const refundEstimatePaise =
-    state.ownedTier && state.currentPeriodEnd
+    !state.access && state.ownedTier && state.currentPeriodEnd
       ? unusedRefundPaise({
           amountPaidPaise:
             PLAN_PRICES[state.ownedTier][state.cycle === "yearly" ? "yearly" : "monthly"].pricePaise,
@@ -223,7 +224,9 @@ export default async function BillingPage() {
           once; the old one is cancelled and its unused days refunded —
           lib/billing/switch.ts and completeSwitch in store.ts.
         */}
-        {ready && (
+        {/* No plan switcher during tester access: there is no subscription to
+            switch FROM, and the switcher promises refunds of unused paid days. */}
+        {ready && !state.access && (
           <div className="border-border/60 mt-6 border-t pt-6">
             <UpgradeChoice
               canYearly={canYearly}

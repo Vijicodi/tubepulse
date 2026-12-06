@@ -74,6 +74,8 @@ export interface BillingState {
    * retroactively change what somebody was told they would pay.
    */
   promo: ActivePromo | null;
+  /** Live tester access from a code, laid over this state by `applyAccessGrant`. */
+  access: { tier: PaidPlanKey; startsAt: string; endsAt: string } | null;
 }
 
 /** A discount currently running on a subscription. */
@@ -104,6 +106,7 @@ export const FREE_STATE: BillingState = {
   canCancel: false,
   headline: "You are on Scout, the free plan.",
   promo: null,
+  access: null,
 };
 
 /**
@@ -182,6 +185,7 @@ export function billingStateFrom(
       Boolean(row.razorpay_subscription_id ?? row.paypal_subscription_id),
     headline: headlineFor(row, active, tier, endsOn),
     promo: activePromoFrom(row, active),
+    access: null,
   };
 }
 

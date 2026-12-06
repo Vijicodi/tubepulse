@@ -298,6 +298,16 @@ fixing a bug — the code fix alone is half the job.
   card a grey slab; `<main>` overrides `--card`, `--border` and `--muted` in
   the project block. Menus and dialogs portal outside `<main>` and keep the
   theme's values — that is intended.
+- **Tester codes grant a tier with NO payment (migration 0020).** One
+  `redeem_access_code()` SECURITY DEFINER function checks active, expiry, cap
+  and once-per-person under a `FOR UPDATE` lock on the code row; `access_codes`
+  has RLS and no policies, so codes cannot be listed. The grant is laid over
+  billing state by `applyAccessGrant` (`BillingState.access`), never written
+  into `subscriptions`. Billing hides the plan switcher for it (no
+  subscription to switch from). New codes: insert a row in the SQL editor.
+- **Do not `revalidatePath` from the redeem action.** It re-rendered
+  `/redeem`, which then saw the new access and replaced the "You're in" card
+  with "You already have Studio" — the tester lost their first steps.
 - **Hashtag and location URLs are refused on purpose.** The actor would happily
   scrape a tag feed, but a tag's posts belong to hundreds of accounts and a
   median over them means nothing. `parseProfileInput` rejects `/explore/` and

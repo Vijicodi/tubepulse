@@ -32,6 +32,7 @@ export function SidebarPlanCard({
   cancelAtPeriodEnd,
   currentPeriodEnd,
   subscribedTier,
+  testerUntil = null,
   onNavigate,
 }: {
   planKey: PlanKey;
@@ -46,6 +47,8 @@ export function SidebarPlanCard({
   currentPeriodEnd: string | null;
   /** The paid tier, so upgrades are offered from the right rung. */
   subscribedTier: PaidPlanKey | null;
+  /** When free tester access ends. Nothing was subscribed, so nothing "cancels". */
+  testerUntil?: string | null;
   onNavigate?: () => void;
 }) {
   const plan = PLANS[planKey];
@@ -104,7 +107,11 @@ export function SidebarPlanCard({
               through. Two different numbers here and on a blocked run is how a
               support thread starts. */}
           {remaining} left
-          {resetsAt ? ` · resets ${formatShort(resetsAt)}` : " · resets monthly"}
+          {testerUntil
+            ? ` · free until ${formatShort(testerUntil)}`
+            : resetsAt
+              ? ` · resets ${formatShort(resetsAt)}`
+              : " · resets monthly"}
         </p>
       </div>
 
@@ -133,7 +140,12 @@ export function SidebarPlanCard({
       )}
 
       {/* --------------------------------------------------- renewal state */}
-      {cancelAtPeriodEnd && currentPeriodEnd && (
+      {testerUntil && (
+        <p className="text-muted-foreground text-[0.68rem] leading-relaxed">
+          Tester access. Back to the free plan on {formatShort(testerUntil)}; everything you made stays.
+        </p>
+      )}
+      {!testerUntil && cancelAtPeriodEnd && currentPeriodEnd && (
         <p className="text-muted-foreground text-[0.68rem] leading-relaxed">
           Cancels {formatShort(currentPeriodEnd)}. You keep {plan.name} until then.
         </p>
