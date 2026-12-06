@@ -190,7 +190,7 @@ export function ScoreStrip({ videos }: { videos: StripVideo[] }) {
           <span
             key={tick}
             aria-hidden
-            className="text-muted-foreground absolute bottom-0 -translate-x-1/2 font-mono text-[0.6rem] tabular-nums"
+            className="text-muted-foreground absolute bottom-0 -translate-x-1/2 text-[0.6rem] tabular-nums"
             style={{ left: `${toPercent(tick)}%` }}
           >
             {tick}×
@@ -204,7 +204,7 @@ export function ScoreStrip({ videos }: { videos: StripVideo[] }) {
         {active && (
           <div className="bg-popover border-border text-popover-foreground inline-flex max-w-full items-center gap-3 rounded-lg border px-3 py-1.5 text-xs shadow-sm">
             <span className="min-w-0 truncate font-medium">{active.title}</span>
-            <span className="text-muted-foreground shrink-0 font-mono tabular-nums">
+            <span className="text-muted-foreground shrink-0 tabular-nums">
               {active.score.toFixed(1)}× · {formatCompact(active.views)} views
             </span>
           </div>

@@ -224,7 +224,7 @@ export default async function ChannelPage({
                     }))}
                 />
 
-                <VideoTable videos={group.videos.slice(0, 15)} />
+                <VideoTable videos={group.videos.slice(0, 15)} remake />
               </section>
             ))}
 

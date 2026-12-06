@@ -161,7 +161,15 @@ export function AuthPanel({
       </form>
 
       <p className="text-muted-foreground mt-6 text-center text-xs">
-        By continuing you agree to keep your API keys to yourself.
+        By continuing you agree to the{" "}
+        <Link href="/terms" className="hover:text-foreground underline underline-offset-4">
+          Terms
+        </Link>{" "}
+        and{" "}
+        <Link href="/privacy" className="hover:text-foreground underline underline-offset-4">
+          Privacy Policy
+        </Link>
+        .
       </p>
     </div>
   );

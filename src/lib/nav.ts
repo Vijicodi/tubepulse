@@ -29,7 +29,22 @@ export interface NavItem {
   description: string;
   /** True once the feature behind it actually does something. */
   ready: boolean;
+  /**
+   * Which sidebar section it sits in. Twelve links in one undifferentiated
+   * list is how the sidebar read before; grouped, it scans as three steps.
+   * Display only: route protection and titles ignore it.
+   */
+  group: NavGroup;
 }
+
+export type NavGroup = "home" | "research" | "create" | "account";
+
+export const NAV_GROUP_LABELS: Record<NavGroup, string | null> = {
+  home: null,
+  research: "Research",
+  create: "Create",
+  account: "Account",
+};
 
 export const NAV_ITEMS: NavItem[] = [
   {
@@ -38,6 +53,7 @@ export const NAV_ITEMS: NavItem[] = [
     icon: LayoutGrid,
     description: "Return to any private research workspace or start a new one.",
     ready: true,
+    group: "home",
   },
   {
     href: "/project",
@@ -45,6 +61,7 @@ export const NAV_ITEMS: NavItem[] = [
     icon: SquareKanban,
     description: "The workspace you are currently researching in.",
     ready: true,
+    group: "research",
   },
   {
     href: "/competitors",
@@ -52,6 +69,7 @@ export const NAV_ITEMS: NavItem[] = [
     icon: Sparkles,
     description: "Channels you are tracking in this project.",
     ready: true,
+    group: "research",
   },
   {
     href: "/outliers",
@@ -59,6 +77,7 @@ export const NAV_ITEMS: NavItem[] = [
     icon: TrendingUp,
     description: "Videos that beat their own channel's median.",
     ready: true,
+    group: "research",
   },
   {
     href: "/patterns",
@@ -66,6 +85,7 @@ export const NAV_ITEMS: NavItem[] = [
     icon: ChartNoAxesColumn,
     description: "When to post, how long to run, and what the titles do.",
     ready: true,
+    group: "research",
   },
   {
     href: "/idea-lab",
@@ -73,6 +93,7 @@ export const NAV_ITEMS: NavItem[] = [
     icon: FlaskConical,
     description: "Source-backed concepts generated from current patterns.",
     ready: true,
+    group: "create",
   },
   {
     href: "/saved-ideas",
@@ -80,6 +101,7 @@ export const NAV_ITEMS: NavItem[] = [
     icon: Bookmark,
     description: "Your shortlisted concepts, ready to refine.",
     ready: true,
+    group: "create",
   },
   {
     href: "/calendar",
@@ -87,6 +109,7 @@ export const NAV_ITEMS: NavItem[] = [
     icon: CalendarDays,
     description: "What you are making, and when.",
     ready: true,
+    group: "create",
   },
   {
     href: "/hooks",
@@ -94,6 +117,7 @@ export const NAV_ITEMS: NavItem[] = [
     icon: Anchor,
     description: "Title shapes that beat their own channel, across every project.",
     ready: true,
+    group: "create",
   },
   {
     href: "/transcript",
@@ -101,6 +125,7 @@ export const NAV_ITEMS: NavItem[] = [
     icon: FileText,
     description: "Pull the spoken-word transcript from any public video.",
     ready: true,
+    group: "create",
   },
   {
     href: "/runs",
@@ -108,6 +133,7 @@ export const NAV_ITEMS: NavItem[] = [
     icon: Receipt,
     description: "Everything you have spent an allowance on, and what it cost.",
     ready: true,
+    group: "account",
   },
   {
     href: "/billing",
@@ -115,6 +141,7 @@ export const NAV_ITEMS: NavItem[] = [
     icon: CreditCard,
     description: "Your plan, what it renews at, and how to stop it.",
     ready: true,
+    group: "account",
   },
 ];
 

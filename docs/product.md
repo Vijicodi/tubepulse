@@ -27,11 +27,22 @@ they are the part that must not silently drift.
 ## What "done" looks like for a user
 
 1. They paste `@somechannel` and hit Research.
-2. Within a second they see a live status card. The scrape takes 2–6 minutes and
-   they can leave the page.
+2. A YouTube channel is read from the YouTube Data API inside the request,
+   usually in under ten seconds. Instagram (and YouTube when the API is out of
+   quota) goes through Apify: a live status card appears within a second, the
+   scrape takes 2–6 minutes, and they can leave the page.
 3. When it finishes, they see the channel's videos ranked by outlier score.
 4. They click Generate ideas and get up to 8 ideas, each citing the specific
    videos it was derived from, each with an honest confidence number.
+5. On any breakout (1.5x its channel's median or more) they can press
+   "Why it worked · remake". One run: TubePulse compares that video with the
+   channel's typical uploads (reach, length, title shape, posting day — the
+   differences are computed, not guessed), explains why it outperformed, and
+   writes three versions they could make, each citing the original. They land
+   in the Idea lab as ordinary ideas, so save and calendar work on them.
+   Added Dec 2026, because YouTube Studio's free Research tab (13 Nov 2026)
+   now ranks outliers itself: finding the breakout is free, explaining and
+   adapting it is the paid value.
 
 ## Explicitly out of scope
 

@@ -4,10 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LifeBuoy, Lock, Plus } from "lucide-react";
 import { LogoLockup } from "@/components/brand/logo";
-import { NAV_ITEMS } from "@/lib/nav";
+import { NAV_GROUP_LABELS, NAV_ITEMS, type NavGroup } from "@/lib/nav";
 import { SUPPORT_EMAIL } from "@/lib/support";
 import { cn } from "@/lib/utils";
 import type { ProjectCap } from "@/lib/projects/limit";
+
+/** Section order in the sidebar. */
+const NAV_GROUPS: NavGroup[] = ["home", "research", "create", "account"];
 
 /**
  * The workspace sidebar.
@@ -48,7 +51,7 @@ export function Sidebar({
   return (
     <nav
       aria-label="Workspace"
-      className="bg-card/40 flex h-full w-64 shrink-0 flex-col gap-6 border-r px-3 py-5"
+      className="sidebar-surface flex h-full w-64 shrink-0 flex-col gap-5 overflow-y-auto px-3 py-5"
     >
       <Link
         href="/projects"
@@ -58,43 +61,52 @@ export function Sidebar({
         <LogoLockup subtitle="Competitor research" />
       </Link>
 
-      <ul className="flex flex-1 flex-col gap-0.5">
-        {NAV_ITEMS.map((item) => {
-          const active =
-            pathname === item.href || pathname.startsWith(`${item.href}/`);
-          const Icon = item.icon;
+      <div className="flex flex-1 flex-col gap-4">
+        {NAV_GROUPS.map((group) => (
+          <div key={group} className="flex flex-col gap-1.5">
+            {NAV_GROUP_LABELS[group] && (
+              <p className="nav-group-label">{NAV_GROUP_LABELS[group]}</p>
+            )}
+            <ul className="flex flex-col gap-0.5">
+              {NAV_ITEMS.filter((item) => item.group === group).map((item) => {
+                const active =
+                  pathname === item.href || pathname.startsWith(`${item.href}/`);
+                const Icon = item.icon;
 
-          return (
-            <li key={item.href}>
-              <Link
-                href={item.href}
-                onClick={onNavigate}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors",
-                  active
-                    ? "bg-muted/60 text-foreground font-medium"
-                    : "text-muted-foreground hover:bg-muted/35 hover:text-foreground",
-                )}
-              >
-                {active && (
-                  <span
-                    aria-hidden
-                    className="bg-brand-gradient absolute top-1/2 left-0 h-6 w-[3px] -translate-y-1/2 rounded-full"
-                  />
-                )}
-                <Icon className="size-4 shrink-0" aria-hidden />
-                <span className="truncate">{item.label}</span>
-                {!item.ready && (
-                  <span className="text-muted-foreground/70 ml-auto text-[0.62rem] tracking-wide uppercase">
-                    soon
-                  </span>
-                )}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      onClick={onNavigate}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors duration-150",
+                        active
+                          ? "nav-active font-medium"
+                          : "text-muted-foreground hover:bg-muted/35 hover:text-foreground",
+                      )}
+                    >
+                      {active && (
+                        <span
+                          aria-hidden
+                          className="bg-brand-gradient absolute top-1/2 left-0 h-5 w-[3px] -translate-y-1/2 rounded-full"
+                        />
+                      )}
+                      <Icon className="size-4 shrink-0 transition-colors" aria-hidden />
+                      <span className="truncate">{item.label}</span>
+                      {!item.ready && (
+                        <span className="text-muted-foreground/70 ml-auto text-[0.62rem] tracking-wide uppercase">
+                          soon
+                        </span>
+                      )}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+      </div>
 
       {planCard}
 

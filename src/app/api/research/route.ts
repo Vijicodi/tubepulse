@@ -156,6 +156,15 @@ export async function POST(request: Request) {
     );
   }
 
+  // A channel row created by THIS request is only kept if the research
+  // actually starts. Before this, a typo'd handle ("@mkbdh") left a permanent
+  // competitor card reading "0 videos, Last read Never" in the project, and a
+  // refused request (daily cap tie) did the same. An existing competitor is
+  // never removed here — only the row this request inserted.
+  const discardNewChannel = async () => {
+    if (!existingChannel) await supabase.from("channels").delete().eq("id", channel.id);
+  };
+
   // The job row exists BEFORE the scrape starts, so the UI has something to
   // watch even if starting the actor fails.
   const { data: job, error: jobError } = await createAdminClient()
@@ -182,7 +191,10 @@ export async function POST(request: Request) {
   // Two requests at the same instant both pass the check above. Re-read the
   // allowance with this job reserved; the loser is withdrawn unbilled.
   const raced = await refuseIfOverReserved(supabase, user.id, job.id);
-  if (raced) return raced;
+  if (raced) {
+    await discardNewChannel();
+    return raced;
+  }
 
   try {
     // The other half of what Pro buys: a deeper read of every account. The
@@ -222,6 +234,7 @@ export async function POST(request: Request) {
             .from("jobs")
             .update({ status: "failed", error: error.message })
             .eq("id", job.id);
+          await discardNewChannel();
           return NextResponse.json({ error: error.message, jobId: job.id }, { status: 404 });
         }
         if (!(error instanceof YoutubeApiUnavailable)) throw error;
@@ -249,6 +262,7 @@ export async function POST(request: Request) {
   } catch (error) {
     const message = error instanceof Error ? error.message : "Could not start the scrape.";
     await createAdminClient().from("jobs").update({ status: "failed", error: message }).eq("id", job.id);
+    await discardNewChannel();
 
     return NextResponse.json({ error: message, jobId: job.id }, { status: 502 });
   }

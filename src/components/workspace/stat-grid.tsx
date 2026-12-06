@@ -25,11 +25,14 @@ export function StatGrid({ tiles }: { tiles: StatTile[] }) {
     <Tilt className="rounded-xl">
       <div className="border-border/60 bg-border/60 grid gap-px overflow-hidden rounded-xl border sm:grid-cols-3">
         {tiles.map((tile) => (
-          <div key={tile.label} className="bg-background p-5">
+          <div key={tile.label} className="bg-background relative p-5">
+            {/* A brand hairline across the top of each tile: one machined
+                detail instead of a flat grey box. */}
+            <span className="rule-brand absolute inset-x-5 top-0" aria-hidden />
             <p className="text-muted-foreground font-mono text-[0.6rem] tracking-[0.16em] uppercase">
               {tile.label}
             </p>
-            <p className="mt-2 text-3xl font-semibold tracking-tight tabular-nums">
+            <p className="font-display mt-3 text-[2.6rem] leading-none tabular-nums">
               {tile.value}
             </p>
             <p className="text-muted-foreground mt-1 text-xs">{tile.note}</p>

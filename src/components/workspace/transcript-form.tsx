@@ -42,13 +42,13 @@ export function TranscriptForm({
         body: JSON.stringify({ videoUrl: url, projectId }),
       });
 
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
         // 402 means buy something; 429 means wait. Only one of them has an
         // action worth offering.
         if (response.status === 402) {
-          toast.error(data.error ?? "You are out of scrapes.", {
+          toast.error(data.error ?? "You are out of runs.", {
             action: { label: "Billing", onClick: () => router.push("/billing") },
           });
         } else {

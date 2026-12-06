@@ -113,7 +113,7 @@ export function useUpgrade(onDone?: () => void) {
         }),
       });
 
-      const data = (await response.json()) as {
+      const data = (await response.json().catch(() => ({}))) as {
         subscriptionId?: string;
         keyId?: string;
         planName?: string;

@@ -6,7 +6,7 @@ import { PLANS } from "@/lib/billing/plans";
 import { TrailRecorder } from "@/lib/jobs/trail";
 import { gatherWebContext } from "@/lib/firecrawl/enrich";
 import { generateIdeas } from "@/lib/ideas/generate";
-import { selectOutliers } from "@/lib/ideas/score";
+import { scoreVideos, selectOutliers } from "@/lib/ideas/score";
 import { createServerClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { refuseIfOverReserved } from "@/lib/billing/reserve";
@@ -31,7 +31,15 @@ import type { Video } from "@/lib/schemas/youtube";
 // (Firecrawl 20s, OpenAI 120s) so this ceiling is never the thing that fires.
 export const maxDuration = 180;
 
-const bodySchema = z.object({ channelId: z.uuid() });
+const bodySchema = z.object({
+  channelId: z.uuid(),
+  /**
+   * REMAKE MODE: one video's YouTube id. The run explains why that video beat
+   * its channel's normal and writes the creator's own versions. Same job kind,
+   * same allowance, same refund-on-failure path as a full generation: one run.
+   */
+  videoId: z.string().min(1).max(64).optional(),
+});
 
 export async function POST(request: Request) {
   const supabase = await createServerClient();
@@ -100,7 +108,23 @@ export async function POST(request: Request) {
   }));
 
   const outliers = selectOutliers(videos);
-  if (outliers.length === 0) {
+
+  const scored = scoreVideos(videos);
+  const remakeOf = body.data.videoId
+    ? scored.find((video) => video.videoId === body.data.videoId)
+    : undefined;
+  if (body.data.videoId && !remakeOf) {
+    return NextResponse.json(
+      { error: "That video is not in this channel's stored videos. Re-run the research first." },
+      { status: 404 },
+    );
+  }
+  // The baseline a remake is judged against: videos near the channel's normal.
+  const typical = remakeOf
+    ? scored.filter((video) => video.outlierScore >= 0.7 && video.outlierScore <= 1.3).slice(0, 10)
+    : [];
+
+  if (!remakeOf && outliers.length === 0) {
     return NextResponse.json(
       {
         error:
@@ -154,7 +178,7 @@ export async function POST(request: Request) {
     const webContext = await trail.track(
       "enrich",
       `Gathered web context for ${channelTitle}`,
-      () => gatherWebContext(channelTitle, outliers),
+      () => gatherWebContext(channelTitle, remakeOf ? [remakeOf] : outliers),
     );
     // The model tier is a PLAN FEATURE, advertised on the pricing page as
     // "fast model" against "advanced reasoning model". Passing it here is what
@@ -162,13 +186,17 @@ export async function POST(request: Request) {
     const plan = PLANS[quota.planKey];
     const generation = await trail.track(
       "generate",
-      `Asked the ${plan.model === "premium" ? "advanced" : "fast"} model for ideas from ${outliers.length} outliers`,
+      remakeOf
+        ? `Asked the ${plan.model === "premium" ? "advanced" : "fast"} model why "${remakeOf.title}" worked, and for versions of it`
+        : `Asked the ${plan.model === "premium" ? "advanced" : "fast"} model for ideas from ${outliers.length} outliers`,
       () =>
         generateIdeas(
           {
             channelTitle,
             outliers,
             webContext,
+            remakeOf,
+            typical,
             // Only ask for what this plan includes. Generating extras for a
             // tier that does not have them spends output tokens on every idea
             // and then throws the result away.

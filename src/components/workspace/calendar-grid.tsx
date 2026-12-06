@@ -112,7 +112,7 @@ export function CalendarGrid({
                 <div className="flex items-center justify-between gap-1">
                   <span
                     className={cn(
-                      "font-mono text-[0.68rem] tabular-nums",
+                      "text-[0.68rem] tabular-nums",
                       day.inMonth ? "text-muted-foreground" : "text-muted-foreground/40",
                       day.isToday && "text-[var(--brand-2)] font-medium",
                     )}

@@ -1,3 +1,4 @@
+import { StatusPill } from "./status-pill";
 import { ChevronRight } from "lucide-react";
 import { costOf, formatCost } from "@/lib/billing/cost";
 import { formatDuration, parseTrail } from "@/lib/jobs/trail";
@@ -30,13 +31,6 @@ const STEP_LABELS: Record<string, string> = {
   store: "Store",
   captions: "Captions",
   summarise: "Summarise",
-};
-
-const STATUS_STYLES: Record<string, string> = {
-  succeeded: "text-[var(--brand-2)]",
-  failed: "text-destructive",
-  running: "text-muted-foreground",
-  queued: "text-muted-foreground",
 };
 
 export function RunCard({
@@ -86,17 +80,11 @@ export function RunCard({
             scans for: did it work, and what did it take.
           */}
           {showCost && cost && cost.lines.length > 0 && (
-            <span className="font-mono text-sm tabular-nums">
+            <span className="text-sm tabular-nums">
               {formatCost(cost.totalCents)}
             </span>
           )}
-          <span
-            className={`font-mono text-[0.6rem] tracking-[0.16em] uppercase ${
-              STATUS_STYLES[job.status] ?? "text-muted-foreground"
-            }`}
-          >
-            {job.status}
-          </span>
+          <StatusPill status={job.status} />
         </div>
       </div>
 
@@ -124,7 +112,7 @@ export function RunCard({
                   {" — "}
                   {line.detail}
                 </dt>
-                <dd className="shrink-0 font-mono tabular-nums">
+                <dd className="shrink-0 tabular-nums">
                   {formatCost(line.cents)}
                 </dd>
               </div>
@@ -132,7 +120,7 @@ export function RunCard({
 
             <div className="border-border/50 flex items-baseline justify-between gap-4 border-t pt-2 text-sm font-medium">
               <dt>Total</dt>
-              <dd className="font-mono tabular-nums">{formatCost(cost.totalCents)}</dd>
+              <dd className="tabular-nums">{formatCost(cost.totalCents)}</dd>
             </div>
           </dl>
 
@@ -167,7 +155,7 @@ export function RunCard({
                 className="flex items-baseline justify-between gap-4 text-sm"
               >
                 <span className="min-w-0">
-                  <span className="text-muted-foreground font-mono text-xs">
+                  <span className="text-muted-foreground tabular-nums text-xs">
                     {String(index + 1).padStart(2, "0")}
                   </span>{" "}
                   <span className="font-medium">
@@ -185,7 +173,7 @@ export function RunCard({
                   about speed rather than an absence of data.
                 */}
                 {step.ms > 0 && (
-                  <span className="text-muted-foreground shrink-0 font-mono text-xs tabular-nums">
+                  <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
                     {formatDuration(step.ms)}
                   </span>
                 )}

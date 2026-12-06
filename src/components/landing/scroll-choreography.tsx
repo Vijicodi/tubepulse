@@ -174,17 +174,26 @@ export function ScrollChoreography() {
           },
         });
 
+        // Each step owns a 1.0-long slot: in (0.3), hold, out (0.25). The out
+        // ENDS before the next step's in STARTS. The old 0.6 spacing started
+        // the next step at 0.6 while the previous one was still fading out
+        // until 0.9, so mid-scroll two headlines were drawn on top of each
+        // other. The rail ticks follow the same slots.
+        const ticks = gsap.utils.toArray<HTMLElement>("[data-pin-tick]");
         steps.forEach((step, index) => {
-          timeline.fromTo(
-            step,
-            { opacity: 0, y: 40 },
-            { opacity: 1, y: 0, duration: 0.5 },
-            index * 0.6,
-          );
+          const at = index;
+          timeline.fromTo(step, { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.3 }, at);
+          if (ticks[index]) {
+            timeline.fromTo(ticks[index], { opacity: 0.35 }, { opacity: 1, duration: 0.2 }, at);
+          }
           if (index < steps.length - 1) {
-            timeline.to(step, { opacity: 0, y: -40, duration: 0.4 }, index * 0.6 + 0.5);
+            timeline.to(step, { autoAlpha: 0, y: -40, duration: 0.25 }, at + 0.7);
+            if (ticks[index]) timeline.to(ticks[index], { opacity: 0.35, duration: 0.2 }, at + 0.75);
           }
         });
+        // Hold the last step on screen for the end of the pin instead of
+        // releasing the moment it arrives.
+        timeline.to({}, { duration: 0.4 });
       }
     }, root);
 

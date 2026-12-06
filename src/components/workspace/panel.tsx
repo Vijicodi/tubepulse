@@ -31,7 +31,10 @@ export function WorkspacePanel({
             channel names, and one with no spaces never wrapped. */}
         <div className="min-w-0 space-y-1.5 wrap-anywhere">
           {badge}
-          <h2 className="text-2xl font-semibold tracking-tight">{title}</h2>
+          {/* The landing page's display serif, carried into the app: page
+              titles are where the workspace either feels like the same
+              product or like a stock admin template. */}
+          <h2 className="font-display text-[2.1rem] leading-[1.05] sm:text-[2.6rem]">{title}</h2>
           {description && (
             <p className="text-muted-foreground max-w-prose text-sm">{description}</p>
           )}

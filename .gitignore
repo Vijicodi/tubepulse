@@ -48,3 +48,5 @@ supabase/APPLY-THIS-IN-SUPABASE.sql
 # in plain text. Never committed — it exists only to be dragged into Vercel's
 # "Import .env" box and then deleted.
 vercel-env.txt
+
+.claude/settings.local.json

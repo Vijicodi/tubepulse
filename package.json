@@ -16,7 +16,9 @@
     "check:env": "node scripts/check-env-example.mjs",
     "db:sql": "node scripts/print-migrations.mjs",
     "razorpay:plan": "node scripts/create-razorpay-plan.mjs",
-    "razorpay:check": "node scripts/check-razorpay.mjs",
+    "providers:check": "node scripts/check-providers.mjs",
+    "youtube:install-key": "node scripts/install-youtube-key.mjs",
+    "razorpay:check":"node scripts/check-razorpay.mjs",
     "paypal:plan": "node scripts/create-paypal-plan.mjs"
   },
   "dependencies": {

@@ -263,6 +263,41 @@ fixing a bug — the code fix alone is half the job.
   Collab posts carry the partner's `ownerUsername`: the captured NASA run was 8
   nasa, 1 spherevegas, 1 astro_jessica, and taking the first post's owner named
   the channel "Sphere". `normalizeInstagramDataset` takes the MAJORITY owner.
+- **`/api/research` inserts the channel row BEFORE it knows the channel
+  exists**, so every early exit must remove a row it created. A typo'd handle
+  (404 from the YouTube API), a refused race (`refuseIfOverReserved`) and a
+  failed Apify start each left a permanent "0 videos, Last read Never"
+  competitor card — found 2026-12-06 when a project of one channel reported
+  "across 8 channels". `discardNewChannel()` deletes only the row THIS request
+  inserted; an existing competitor is never touched. A new early return in that
+  route must call it too.
+- **Vercel functions run in `sin1`, next to the Supabase project (Singapore).**
+  `vercel.json` pins it. The default was `iad1` (US East): every workspace click
+  made several database round trips across the world and took 2-4 s, measured
+  live on 6 Dec 2026. Move the region only together with the database.
+- **`getUser`, `getSubscriptionRow` and `getCurrentProject` are wrapped in
+  React `cache()`** — the layout and the page both ask, and each uncached call
+  is a network round trip. Code that WRITES the subscription row and then reads
+  it back must use `readSubscriptionRow()`, or it gets the pre-write copy.
+- **`(workspace)/loading.tsx` is what makes a click feel instant.** Remove it
+  and the old page freezes for the whole server render.
+- **Client code parses responses with `response.json().catch(() => ({}))`.** A
+  timeout or a 500 with an empty body otherwise surfaced to customers as
+  "Failed to execute 'json' on 'Response'", in place of the page's own message.
+- **"Why it worked · remake" is a MODE of `/api/ideas`, not a new job kind.**
+  Passing `videoId` switches the prompt (`buildRemakePrompt`) and nothing
+  else: same `idea_generation` job row, so it is already counted in
+  `BILLABLE_JOB_KINDS`, refunded on failure and guarded against races, and its
+  output lands in `ideas` where save and calendar already work. A new job kind
+  would have needed an enum migration AND would have been free until someone
+  remembered the quota list. The "why" stands on `measuredDifferences()`,
+  computed in code: left to itself the model wrote "much higher engagement
+  than typical" with no number in it.
+- **Workspace colours are re-scoped on `.workspace-canvas`, not edited in the
+  theme.** The TweakCN dark `--card` (oklch 0.25) on pure black made every
+  card a grey slab; `<main>` overrides `--card`, `--border` and `--muted` in
+  the project block. Menus and dialogs portal outside `<main>` and keep the
+  theme's values — that is intended.
 - **Hashtag and location URLs are refused on purpose.** The actor would happily
   scrape a tag feed, but a tag's posts belong to hundreds of accounts and a
   median over them means nothing. `parseProfileInput` rejects `/explore/` and

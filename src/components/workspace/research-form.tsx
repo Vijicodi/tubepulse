@@ -86,7 +86,7 @@ export function ResearchForm({
         body: JSON.stringify({ channel: target, projectId, platform: forPlatform }),
       });
 
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
         // 402 = out of runs, and money fixes it — so offer the fix right there.

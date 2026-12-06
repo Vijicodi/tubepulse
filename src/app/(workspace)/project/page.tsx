@@ -1,3 +1,4 @@
+import { StatusPill } from "@/components/workspace/status-pill";
 import Link from "next/link";
 import { AlertCircle, ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -237,7 +238,7 @@ export default async function ProjectPage() {
                           {channel.handle}
                         </p>
                       </div>
-                      <span className="text-muted-foreground shrink-0 font-mono text-xs tabular-nums">
+                      <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
                         {own.length}
                       </span>
                     </div>
@@ -291,18 +292,8 @@ export default async function ProjectPage() {
                   )}
                 </div>
                 <div className="flex shrink-0 items-center gap-3">
-                  <span
-                    className={`font-mono text-[0.62rem] tracking-wide uppercase ${
-                      job.status === "failed"
-                        ? "text-destructive"
-                        : job.status === "succeeded"
-                          ? "text-muted-foreground"
-                          : "text-[var(--brand-2)]"
-                    }`}
-                  >
-                    {job.status}
-                  </span>
-                  <span className="text-muted-foreground font-mono text-[0.62rem]">
+                  <StatusPill status={job.status} />
+                  <span className="text-muted-foreground tabular-nums text-xs">
                     {ago(job.created_at)}
                   </span>
                 </div>

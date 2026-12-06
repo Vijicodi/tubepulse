@@ -1,5 +1,6 @@
 import "server-only";
 import { createServerClient as createSSRClient } from "@supabase/ssr";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { publicEnv } from "@/lib/public-env";
 import type { Database } from "./types";
@@ -36,10 +37,17 @@ export async function createServerClient() {
 }
 
 /** The signed-in user, or null. */
-export async function getUser() {
+/**
+ * Once per request. Middleware, the workspace layout, the billing lookup and
+ * the page itself all ask who is signed in; each call is a network round trip
+ * to Supabase Auth, and uncached a single click paid for it three or four
+ * times. `cache()` is scoped to one server request, so a sign-in or sign-out
+ * (always a fresh request) never sees a stale answer.
+ */
+export const getUser = cache(async () => {
   const supabase = await createServerClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   return user;
-}
+});

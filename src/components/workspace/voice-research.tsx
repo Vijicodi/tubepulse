@@ -83,7 +83,7 @@ export function VoiceResearch({
         body: JSON.stringify({ request, platform }),
       });
 
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
         setPhase({ kind: "error", message: data.error ?? "That did not work." });
@@ -227,7 +227,7 @@ export function VoiceResearch({
         <div className="border-border/50 border-t pt-4">
           <p className="text-muted-foreground text-sm">
             Heard{" "}
-            <span className="text-foreground font-mono">
+            <span className="text-foreground tabular-nums">
               {spokenTargetLabel(phase.channel, phase.platform)}
             </span>{" "}
             on {phase.platform === "instagram" ? "Instagram" : "YouTube"}. Not
@@ -285,7 +285,7 @@ export function VoiceResearch({
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium">
                       {candidate.name}
-                      <span className="text-muted-foreground ml-2 font-mono text-xs">
+                      <span className="text-muted-foreground ml-2 tabular-nums text-xs">
                         @{candidate.handle}
                       </span>
                     </p>

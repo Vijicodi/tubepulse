@@ -25,7 +25,7 @@ export function RefreshBillingButton() {
     setBusy(true);
     try {
       const response = await fetch("/api/billing/sync", { method: "POST" });
-      const data = (await response.json()) as { error?: string };
+      const data = (await response.json().catch(() => ({}))) as { error?: string };
       if (!response.ok) toast.error(data.error ?? "Could not reach Razorpay.");
       else toast.success("Checked with Razorpay.");
       router.refresh();

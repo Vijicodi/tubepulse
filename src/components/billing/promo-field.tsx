@@ -76,12 +76,12 @@ export function PromoField({
         body: JSON.stringify({ code: trimmed, target, cycle, plan }),
       });
 
-      const data = (await response.json()) as
+      const data = (await response.json().catch(() => ({}))) as
         | ({ ok: true } & AppliedPromo)
         | { ok: false; reason: string };
 
       if (!data.ok) {
-        setError(data.reason);
+        setError(data.reason ?? "Could not check that code. Try again in a moment.");
         onApplied(null);
         return;
       }

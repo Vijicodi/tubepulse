@@ -175,7 +175,7 @@ export function useVoiceInput({
         body.append("audio", audio, `request.${extensionFor(recorder.mimeType)}`);
 
         const response = await fetch("/api/voice", { method: "POST", body });
-        const data = (await response.json()) as { text?: string; error?: string };
+        const data = (await response.json().catch(() => ({}))) as { text?: string; error?: string };
 
         if (!response.ok || typeof data.text !== "string") {
           setState("error");

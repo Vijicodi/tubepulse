@@ -24,7 +24,7 @@ export function Topbar({
   const current = navItemFor(pathname);
 
   return (
-    <header className="flex items-center justify-between gap-4 border-b px-4 py-3 sm:px-6">
+    <header className="topbar-surface z-10 flex items-center justify-between gap-4 px-4 py-3 sm:px-6">
       <div className="flex min-w-0 items-center gap-3">
         <Button
           variant="ghost"
@@ -67,8 +67,11 @@ export function Topbar({
       </div>
 
       <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-        <span className="text-muted-foreground hidden max-w-[16rem] truncate text-xs md:inline">
-          {email}
+        <span className="hidden items-center gap-2.5 md:flex" title={email}>
+          <span className="avatar-ring size-8 text-xs font-semibold uppercase" aria-hidden>
+            {email.trim().charAt(0) || "?"}
+          </span>
+          <span className="text-muted-foreground max-w-[14rem] truncate text-xs">{email}</span>
         </span>
 
         <form action={signOut}>

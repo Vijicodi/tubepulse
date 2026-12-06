@@ -248,12 +248,19 @@
     0 24px 60px -24px rgb(0 0 0 / 0.55);
 }
 
+/* Dec 2026: darker and lit from above. The old flat 94% card read as a grey
+   slab on black, the single biggest reason the app looked like a template. A
+   vertical falloff, a faint violet cast and a bright top edge make it a
+   machined panel instead. Still one class, so all 24 users change together. */
 @utility surface-raised {
-  background: color-mix(in oklab, var(--card) 94%, transparent);
-  border: 1px solid color-mix(in oklab, var(--border) 60%, transparent);
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--card) 82%, transparent) 0%, color-mix(in oklab, var(--card) 38%, transparent) 100%),
+    linear-gradient(180deg, color-mix(in oklab, var(--brand-1) 5%, transparent), transparent 40%);
+  border: 1px solid color-mix(in oklab, var(--border) 55%, transparent);
   box-shadow:
-    0 1px 0 0 color-mix(in oklab, white 6%, transparent) inset,
-    0 12px 32px -18px rgb(0 0 0 / 0.6);
+    0 1px 0 0 color-mix(in oklab, white 9%, transparent) inset,
+    0 0 0 1px color-mix(in oklab, black 40%, transparent),
+    0 18px 40px -24px rgb(0 0 0 / 0.75);
 }
 
 /* Cards that lift slightly toward the cursor. Transform only — no layout work,
@@ -591,4 +598,209 @@
   margin: 0;
   color: var(--foreground);
   overflow-wrap: anywhere;
+}
+
+/* Pinned "How it works" steps. All three share one cell and the scroll
+   timeline cross-fades them. Without that timeline (reduced motion, or before
+   JS runs) they would sit on top of each other at full opacity, so in those
+   cases they become an ordinary stacked list. */
+@media (prefers-reduced-motion: reduce) {
+  .tp-landing [data-pin-steps] {
+    display: flex;
+    flex-direction: column;
+    gap: 4rem;
+    min-height: 0;
+  }
+  .tp-landing [data-pin-step] {
+    position: static;
+  }
+  .tp-landing [data-pin-tick] {
+    opacity: 1;
+  }
+}
+.tp-landing.tp-no-js [data-pin-steps] {
+  display: flex;
+  flex-direction: column;
+  gap: 4rem;
+  min-height: 0;
+}
+.tp-landing.tp-no-js [data-pin-step] {
+  position: static;
+}
+
+/* Loading skeletons for the workspace (app/(workspace)/loading.tsx). A slow
+   sheen rather than a blink: it says "working" without flashing. Static for
+   anyone who asked for reduced motion. */
+@utility skeleton-bar {
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--muted) 55%, transparent) 0%,
+    color-mix(in oklab, var(--muted) 95%, transparent) 50%,
+    color-mix(in oklab, var(--muted) 55%, transparent) 100%
+  );
+  background-size: 200% 100%;
+  animation: tp-skeleton 1.4s ease-in-out infinite;
+}
+@keyframes tp-skeleton {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+/* "Why it worked · remake" chip on breakout rows (components/workspace/
+   remake-button.tsx). A quiet outline at rest so a table of thirty rows does
+   not shout; the brand gradient only on hover and focus. */
+@utility remake-chip {
+  color: var(--muted-foreground);
+  border: 1px solid color-mix(in oklab, var(--brand-2) 35%, var(--border));
+  background: color-mix(in oklab, var(--brand-2) 6%, transparent);
+  transition: color 160ms ease, background 160ms ease, border-color 160ms ease;
+  &:hover,
+  &:focus-visible {
+    color: var(--foreground);
+    border-color: color-mix(in oklab, var(--brand-2) 70%, transparent);
+    background: color-mix(in oklab, var(--brand-2) 16%, transparent);
+    outline: none;
+  }
+}
+
+/* ===========================================================================
+   Workspace finish (Dec 2026). The signed-in app read as a stock admin
+   template: flat black, grey boxes, an undifferentiated list of twelve links.
+   These utilities give it the landing page's depth without its theatre — no
+   WebGL, no scroll effects, nothing that costs a frame on a table people keep
+   open all day. Every colour derives from the theme tokens.
+   =========================================================================== */
+
+/* The canvas behind every page: a faint brand aurora from the top edge and a
+   fine dot grid that fades out downward. Depth, not decoration. */
+@utility workspace-canvas {
+  background-color: var(--background);
+  background-image:
+    radial-gradient(60rem 22rem at 70% -8rem, color-mix(in oklab, var(--brand-1) 16%, transparent), transparent 70%),
+    radial-gradient(40rem 18rem at 10% -6rem, color-mix(in oklab, var(--brand-3) 9%, transparent), transparent 70%),
+    radial-gradient(circle at 1px 1px, color-mix(in oklab, var(--foreground) 7%, transparent) 1px, transparent 0);
+  background-size: 100% 100%, 100% 100%, 22px 22px;
+  background-repeat: no-repeat, no-repeat, repeat;
+  background-attachment: local;
+  mask-image: none;
+}
+
+/* Sidebar: a surface of its own, separated by a gradient hairline instead of
+   a grey rule. */
+@utility sidebar-surface {
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--brand-1) 7%, var(--card)) 0%, color-mix(in oklab, var(--card) 70%, var(--background)) 45%, var(--background) 100%);
+  border-right: 1px solid transparent;
+  border-image: linear-gradient(180deg, color-mix(in oklab, var(--brand-2) 45%, transparent), color-mix(in oklab, var(--border) 80%, transparent) 30%, color-mix(in oklab, var(--border) 50%, transparent)) 1;
+}
+
+/* Small mono label above each nav group. */
+@utility nav-group-label {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--muted-foreground) 75%, transparent);
+  padding: 0 0.75rem;
+}
+
+/* The current page in the nav: a wash of the brand from the left edge, and the
+   icon picks up the magenta. */
+@utility nav-active {
+  color: var(--foreground);
+  background: linear-gradient(90deg, color-mix(in oklab, var(--brand-1) 22%, transparent), color-mix(in oklab, var(--brand-2) 6%, transparent) 70%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--brand-2) 18%, transparent);
+  & svg {
+    color: var(--brand-2);
+  }
+}
+
+/* Top bar: frosted, with a brand hairline along its bottom edge. */
+@utility topbar-surface {
+  background: color-mix(in oklab, var(--background) 72%, transparent);
+  backdrop-filter: blur(14px) saturate(140%);
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--brand-1) 55%, transparent) 20%, color-mix(in oklab, var(--brand-2) 55%, transparent) 50%, color-mix(in oklab, var(--brand-3) 45%, transparent) 80%, transparent);
+  }
+}
+
+/* The signed-in person: an initial inside a gradient ring. */
+@utility avatar-ring {
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background:
+    linear-gradient(var(--card), var(--card)) padding-box,
+    linear-gradient(135deg, var(--brand-1), var(--brand-2), var(--brand-3)) border-box;
+  border: 1.5px solid transparent;
+}
+
+/* Data tables inside raised surfaces: quiet mono headers and a brand-tinted
+   row hover, so a row reads as something you can act on. */
+.surface-raised table thead th {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.64rem;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.surface-raised table tbody tr {
+  transition: background-color 140ms ease;
+}
+.surface-raised table tbody tr:hover {
+  background: color-mix(in oklab, var(--brand-1) 7%, transparent);
+}
+
+/* Job state pills (components/workspace/status-pill.tsx). Semantic colour is
+   separate from the brand: green means done, red means it failed, and the
+   brand magenta pulses only while something is actually running. */
+.status-pill {
+  --state: var(--muted-foreground);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  padding: 0.2rem 0.55rem;
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: color-mix(in oklab, var(--state) 85%, var(--foreground));
+  background: color-mix(in oklab, var(--state) 12%, transparent);
+  border: 1px solid color-mix(in oklab, var(--state) 30%, transparent);
+  white-space: nowrap;
+}
+.status-pill[data-state="succeeded"] { --state: oklch(0.74 0.15 155); }
+.status-pill[data-state="failed"] { --state: var(--destructive); }
+.status-pill[data-state="running"],
+.status-pill[data-state="queued"] { --state: var(--brand-2); }
+.status-dot {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 999px;
+  background: var(--state);
+  box-shadow: 0 0 8px color-mix(in oklab, var(--state) 70%, transparent);
+}
+.status-pill[data-state="running"] .status-dot {
+  animation: tp-status-pulse 1.4s ease-in-out infinite;
+}
+@keyframes tp-status-pulse {
+  50% { opacity: 0.35; }
+}
+
+/* Inside the workspace content area only: a deeper card and a quieter border.
+   The theme's dark card (oklch 0.25, blue-grey) against pure black is a 25-
+   point lightness jump, so every card read as a grey slab; its mid-grey border
+   outlined each one like a form field. Re-scoped here rather than edited in
+   the TweakCN block, so the theme paste stays the user's. Menus and dialogs
+   portal outside <main> and keep the theme's own values. */
+.dark .workspace-canvas,
+.workspace-canvas {
+  --card: oklch(0.155 0.024 284);
+  --border: oklch(0.315 0.025 285);
+  --muted: oklch(0.255 0.02 285);
 }

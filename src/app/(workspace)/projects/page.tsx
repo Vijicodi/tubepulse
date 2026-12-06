@@ -109,7 +109,7 @@ export default async function ProjectsPage() {
                     {project.description}
                   </p>
                 )}
-                  <p className="text-muted-foreground mt-4 pr-8 font-mono text-[0.68rem]">
+                  <p className="text-muted-foreground mt-4 pr-8 tabular-nums text-xs">
                     {(() => {
                       const channels = channelCounts.get(project.id) ?? 0;
                       const ideas = ideaCounts.get(project.id) ?? 0;

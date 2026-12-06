@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/table";
 import type { VideoRow } from "@/lib/supabase/types";
 import { formatDate, formatNumber } from "@/lib/format";
+import { RemakeButton } from "./remake-button";
 
 /**
  * Videos ranked by outlier score.
@@ -26,9 +27,12 @@ import { formatDate, formatNumber } from "@/lib/format";
 export function VideoTable({
   videos,
   channelNames,
+  remake = false,
 }: {
   videos: VideoRow[];
   channelNames?: Record<string, string>;
+  /** Offer "Why it worked · remake" on breakout rows (score 1.5 and up). */
+  remake?: boolean;
 }) {
   return (
     <div className="surface-raised overflow-x-auto rounded-xl">
@@ -66,21 +70,27 @@ export function VideoTable({
                 {/* The phone row: the same numbers as the hidden columns. */}
                 <div className="text-muted-foreground mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:hidden">
                   <ScoreBadge score={video.outlier_score} />
-                  <span className="text-foreground font-mono tabular-nums">
+                  <span className="text-foreground tabular-nums">
                     <Reach video={video} />
                   </span>
                   {video.velocity !== null && (
-                    <span className="font-mono tabular-nums">
+                    <span className="tabular-nums">
                       {formatNumber(Math.round(Number(video.velocity)))}/day
                     </span>
                   )}
-                  <span className="font-mono">{formatDate(video.published_at)}</span>
+                  <span className="tabular-nums">{formatDate(video.published_at)}</span>
                   {channelNames && (
                     <span className="max-w-full truncate">
                       {channelNames[video.channel_id] ?? "—"}
                     </span>
                   )}
                 </div>
+
+                {remake && Number(video.outlier_score ?? 0) >= 1.5 && (
+                  <div className="mt-2">
+                    <RemakeButton channelId={video.channel_id} videoId={video.video_id} title={video.title} />
+                  </div>
+                )}
               </TableCell>
 
               {channelNames && (
@@ -89,18 +99,18 @@ export function VideoTable({
                 </TableCell>
               )}
 
-              <TableCell className="hidden text-right align-top font-mono tabular-nums whitespace-nowrap sm:table-cell">
+              <TableCell className="hidden text-right align-top tabular-nums whitespace-nowrap sm:table-cell">
                 <Reach video={video} />
               </TableCell>
               <TableCell className="hidden text-right align-top sm:table-cell">
                 <ScoreBadge score={video.outlier_score} />
               </TableCell>
-              <TableCell className="text-muted-foreground hidden text-right align-top font-mono tabular-nums whitespace-nowrap xl:table-cell">
+              <TableCell className="text-muted-foreground hidden text-right align-top tabular-nums whitespace-nowrap xl:table-cell">
                 {video.velocity === null
                   ? "—"
                   : formatNumber(Math.round(Number(video.velocity)))}
               </TableCell>
-              <TableCell className="text-muted-foreground hidden text-right align-top font-mono text-xs whitespace-nowrap sm:table-cell">
+              <TableCell className="text-muted-foreground hidden text-right align-top tabular-nums text-xs whitespace-nowrap sm:table-cell">
                 {formatDate(video.published_at)}
               </TableCell>
             </TableRow>
@@ -156,7 +166,7 @@ function ScoreBadge({ score }: { score: number | null }) {
   // gradient means something.
   if (value >= 3) {
     return (
-      <span className="bg-brand-gradient inline-flex rounded-full px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums text-white">
+      <span className="bg-brand-gradient inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums text-white">
         {value.toFixed(1)}×
       </span>
     );
@@ -165,7 +175,7 @@ function ScoreBadge({ score }: { score: number | null }) {
   return (
     <Badge
       variant={value >= 1.5 ? "secondary" : "outline"}
-      className="font-mono tabular-nums"
+      className="tabular-nums"
     >
       {value.toFixed(1)}×
     </Badge>

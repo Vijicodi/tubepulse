@@ -39,7 +39,7 @@ function Bar({ bucket, max }: { bucket: Bucket; max: number }) {
         />
       </div>
 
-      <span className="text-muted-foreground w-24 shrink-0 text-right font-mono text-xs tabular-nums">
+      <span className="text-muted-foreground w-24 shrink-0 text-right text-xs tabular-nums">
         {bucket.meanScore.toFixed(1)}x
         {/*
           The sample size is stated on the thin ones, because that is exactly
@@ -70,7 +70,7 @@ export function PatternPanel({
       <div className="flex items-baseline justify-between gap-4">
         <h3 className="font-semibold tracking-tight">{title}</h3>
         {pattern.best && (
-          <span className="text-accent-gradient shrink-0 font-mono text-xs">
+          <span className="text-accent-gradient shrink-0 tabular-nums text-xs">
             {bestLabel}: {pattern.best.label}
           </span>
         )}
@@ -129,7 +129,7 @@ export function TraitPanel({ traits }: { traits: TraitComparison[] }) {
             >
               <dt className="min-w-0">{trait.label}</dt>
               <dd className="flex shrink-0 items-baseline gap-3">
-                <span className="text-muted-foreground font-mono text-xs">
+                <span className="text-muted-foreground tabular-nums text-xs">
                   {trait.withTrait.sampleSize} of{" "}
                   {trait.withTrait.sampleSize + trait.withoutTrait.sampleSize}
                 </span>
@@ -138,10 +138,10 @@ export function TraitPanel({ traits }: { traits: TraitComparison[] }) {
                     // Colour carries the direction, because "0.6x" and "1.6x"
                     // look identical at a glance and mean opposite things.
                     trait.lift >= 1.15
-                      ? "font-mono tabular-nums text-[var(--brand-2)]"
+                      ? "tabular-nums text-[var(--brand-2)]"
                       : trait.lift <= 0.85
-                        ? "text-muted-foreground font-mono tabular-nums"
-                        : "font-mono tabular-nums"
+                        ? "text-muted-foreground tabular-nums"
+                        : "tabular-nums"
                   }
                 >
                   {formatLift(trait.lift)}

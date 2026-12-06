@@ -96,7 +96,7 @@ export function JobStatusCard({
     const poll = setInterval(async () => {
       try {
         const response = await fetch(`/api/jobs/${jobId}/sync`, { method: "POST" });
-        const data = await response.json();
+        const data = await response.json().catch(() => ({}));
         if (data.status === "succeeded" || data.status === "failed") {
           finish(data.status, data.error ?? null);
         }
@@ -125,7 +125,7 @@ export function JobStatusCard({
         {(status === "queued" || status === "running") && (
           <>
             <Progress value={percent} aria-label="Estimated progress" />
-            <p className="text-muted-foreground font-mono text-xs">
+            <p className="text-muted-foreground tabular-nums text-xs">
               {formatElapsed(elapsed)} elapsed · {kind === "transcript" ? "usually under a minute" : "usually 2–6 minutes"} · safe to leave
               this page
             </p>

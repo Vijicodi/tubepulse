@@ -38,7 +38,7 @@ export function HookCard({ hook }: { hook: Hook }) {
           {hook.label}
         </h3>
 
-        <p className="text-muted-foreground shrink-0 font-mono text-xs tabular-nums">
+        <p className="text-muted-foreground shrink-0 text-xs tabular-nums">
           {hook.meanScore.toFixed(1)}x · {hook.sampleSize} title
           {hook.sampleSize === 1 ? "" : "s"}
         </p>
@@ -68,7 +68,7 @@ export function HookCard({ hook }: { hook: Hook }) {
               rel="noopener noreferrer"
               className="group flex items-baseline gap-2 text-xs"
             >
-              <span className="text-muted-foreground shrink-0 font-mono tabular-nums">
+              <span className="text-muted-foreground shrink-0 tabular-nums">
                 {example.outlierScore.toFixed(1)}x
               </span>
               <span className="group-hover:text-foreground text-muted-foreground min-w-0 flex-1 truncate transition-colors">

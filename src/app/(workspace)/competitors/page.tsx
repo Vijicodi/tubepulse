@@ -100,7 +100,7 @@ export default async function CompetitorsPage() {
                       {channel.title ?? channel.handle}
                     </Link>
                   </h3>
-                  <p className="text-muted-foreground flex items-center gap-1.5 truncate font-mono text-xs">
+                  <p className="text-muted-foreground flex items-center gap-1.5 truncate tabular-nums text-xs">
                     <span
                       className="bg-muted/70 rounded px-1.5 py-0.5 text-[0.6rem] tracking-wide uppercase"
                     >
@@ -133,7 +133,7 @@ export default async function CompetitorsPage() {
                     <dt className="text-muted-foreground text-[0.68rem] tracking-wide uppercase">
                       {channel.platform === "instagram" ? "Followers" : "Subscribers"}
                     </dt>
-                    <dd className="font-mono tabular-nums">
+                    <dd className="tabular-nums">
                       {formatNumber(Number(channel.subscriber_count))}
                     </dd>
                   </div>
@@ -144,7 +144,7 @@ export default async function CompetitorsPage() {
                     <dt className="text-muted-foreground text-[0.68rem] tracking-wide uppercase">
                       {channel.platform === "instagram" ? "Posts read" : "Videos read"}
                     </dt>
-                    <dd className="font-mono tabular-nums">
+                    <dd className="tabular-nums">
                       {formatNumber(storedCount.get(channel.id) ?? 0)}
                     </dd>
                   </div>
@@ -153,7 +153,7 @@ export default async function CompetitorsPage() {
                   <dt className="text-muted-foreground text-[0.68rem] tracking-wide uppercase">
                     Last read
                   </dt>
-                  <dd className="font-mono text-xs">
+                  <dd className="tabular-nums text-xs">
                     {runningJob?.channel_id === channel.id ? (
                       // The run started with this row; its numbers are on the
                       // way. "Never" read as though nothing was happening.

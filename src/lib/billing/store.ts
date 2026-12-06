@@ -6,6 +6,7 @@ import {
   type Quota,
 } from "@/lib/billing/quota";
 import "server-only";
+import { cache } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createServerClient, getUser } from "@/lib/supabase/server";
@@ -353,11 +354,18 @@ export async function releaseEvent(id: string): Promise<void> {
 }
 
 /** The signed-in user's subscription row, or null. Respects RLS. */
-export async function getSubscriptionRow(): Promise<SubscriptionRow | null> {
+async function readSubscriptionRow(): Promise<SubscriptionRow | null> {
   const supabase = await createServerClient();
   const { data } = await supabase.from("subscriptions").select("*").maybeSingle();
   return data ?? null;
 }
+
+/**
+ * Cached for the request: the layout's plan card and the page both read it.
+ * Code that WRITES the row and then needs the new value must call
+ * `readSubscriptionRow()` instead, or it gets the pre-write copy.
+ */
+export const getSubscriptionRow = cache(readSubscriptionRow);
 
 /** What the billing page and any future quota check should ask. */
 export async function getBillingState(): Promise<BillingState> {
@@ -393,7 +401,8 @@ export async function getReconciledBillingState(): Promise<BillingState> {
     try {
       const { fetchSubscription } = await import("@/lib/razorpay/client");
       await recordSubscription(user.id, await fetchSubscription(row.razorpay_subscription_id));
-      return billingStateFrom(await getSubscriptionRow());
+      // Uncached on purpose: the row was just rewritten above.
+      return billingStateFrom(await readSubscriptionRow());
     } catch {
       // Razorpay unreachable: show what we have rather than failing the page.
     }

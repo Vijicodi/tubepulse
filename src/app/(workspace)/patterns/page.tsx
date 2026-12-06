@@ -139,7 +139,7 @@ export default async function PatternsPage() {
                         sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
                         className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                       />
-                      <span className="absolute right-1.5 bottom-1.5 rounded bg-black/75 px-1.5 py-0.5 font-mono text-[0.6rem] text-white tabular-nums">
+                      <span className="absolute right-1.5 bottom-1.5 rounded bg-black/75 px-1.5 py-0.5 text-[0.6rem] text-white tabular-nums">
                         {Number(video.outlier_score ?? 0).toFixed(1)}x
                       </span>
                     </div>

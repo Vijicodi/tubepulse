@@ -51,14 +51,14 @@ export function GenerateIdeasButton({
         body: JSON.stringify({ channelId }),
       });
 
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
         // 402 means buy something, 429 means wait. Telling someone to come back
         // tomorrow when tomorrow brings nothing is the failure this split
         // avoids, so the out-of-scrapes case gets a link and the other does not.
         if (response.status === 402) {
-          toast.error(data.error ?? "You are out of scrapes.", {
+          toast.error(data.error ?? "You are out of runs.", {
             action: { label: "Billing", onClick: () => router.push("/billing") },
           });
         } else {
@@ -90,7 +90,7 @@ export function GenerateIdeasButton({
   if (confirming) {
     return (
       <div className="flex items-center gap-2">
-        <span className="text-muted-foreground text-xs">Spend one scrape?</span>
+        <span className="text-muted-foreground text-xs">Spend one run?</span>
         <Button onClick={generate} className="bg-brand-gradient h-9 text-white">
           Yes, generate
         </Button>

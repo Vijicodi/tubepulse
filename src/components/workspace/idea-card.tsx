@@ -39,7 +39,7 @@ function ConfidenceMeter({ value }: { value: number }) {
           style={{ width: `${Math.max(value, 2)}%` }}
         />
       </div>
-      <span className="text-muted-foreground font-mono text-xs tabular-nums">
+      <span className="text-muted-foreground text-xs tabular-nums">
         {value}
       </span>
     </div>
@@ -190,7 +190,7 @@ export function IdeaCard({
           <ul className="mt-2 flex flex-col gap-1.5">
             {evidence.map((video) => (
               <li key={video.videoId} className="flex items-baseline gap-2 text-xs">
-                <span className="text-muted-foreground shrink-0 font-mono tabular-nums">
+                <span className="text-muted-foreground shrink-0 tabular-nums">
                   {video.score === null ? "—" : `${video.score.toFixed(1)}\u00d7`}
                 </span>
                 <a

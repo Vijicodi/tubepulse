@@ -91,7 +91,7 @@ export function WorkspaceShell({
         <main
           id="main"
           tabIndex={-1}
-          className="min-h-0 flex-1 overflow-y-auto p-4 outline-none lg:p-6"
+          className="workspace-canvas min-h-0 flex-1 overflow-y-auto p-4 outline-none lg:p-8"
         >
           {children}
         </main>

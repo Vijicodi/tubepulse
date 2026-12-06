@@ -63,8 +63,11 @@ export function LogoLockup({
 }) {
   return (
     <div className={cn("flex flex-col gap-1", className)}>
-      {/* ~96px wide on screen; ask for 192 so a 2x display has real pixels. */}
-      <BrandWordmark className="max-h-8 w-auto" sizes="192px" priority />
+      {/* 32px tall x 96px wide (3:1); ask for 192 so a 2x display has real pixels.
+          The HEIGHT must be fixed, not capped: with `max-h-8` the width filled
+          the sidebar column while the height stopped at 32px, squashing the
+          lockup to roughly 9:1. A fixed height lets `w-auto` keep the ratio. */}
+      <BrandWordmark className="h-8 w-auto max-w-none self-start" sizes="192px" priority />
       {subtitle && (
         <span className="text-muted-foreground pl-0.5 text-[0.7rem]">{subtitle}</span>
       )}

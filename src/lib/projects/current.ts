@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { createServerClient } from "@/lib/supabase/server";
 import type { ProjectRow } from "@/lib/supabase/types";
@@ -16,7 +17,8 @@ import type { ProjectRow } from "@/lib/supabase/types";
  */
 const COOKIE = "tp_project";
 
-export async function getCurrentProject(): Promise<ProjectRow | null> {
+// Cached per request: the layout and the page both resolve it.
+export const getCurrentProject = cache(async (): Promise<ProjectRow | null> => {
   const supabase = await createServerClient();
   const preferred = (await cookies()).get(COOKIE)?.value;
 
@@ -39,6 +41,6 @@ export async function getCurrentProject(): Promise<ProjectRow | null> {
     .maybeSingle();
 
   return data ?? null;
-}
+});
 
 export const CURRENT_PROJECT_COOKIE = COOKIE;

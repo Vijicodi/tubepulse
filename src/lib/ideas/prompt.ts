@@ -95,7 +95,19 @@ export interface GenerateInput {
     titleVariants?: boolean;
     thumbnailConcepts?: boolean;
   };
+  /**
+   * REMAKE MODE. When set, the prompt is about this ONE video: why it beat its
+   * channel's normal, and the creator's own versions of it. `outliers` is
+   * then the rest of the channel's breakouts, for contrast, and `typical` is a
+   * sample of ordinary videos — "why it worked" means nothing without the
+   * baseline it beat.
+   */
+  remakeOf?: ScoredVideo;
+  typical?: ScoredVideo[];
 }
+
+/** How many versions a remake asks for: distinct takes, not padding. */
+export const REMAKE_IDEAS = 3;
 
 export const SYSTEM_PROMPT = `You find video ideas for YouTube creators by reading what already outperformed on a competitor's channel.
 
@@ -127,19 +139,168 @@ export function kindLabel(video: ScoredVideo): string {
   return "this channel's median";
 }
 
-export function buildPrompt({
+function minutes(seconds: number | null | undefined): string {
+  if (!seconds) return "length unknown";
+  const m = Math.floor(seconds / 60);
+  return `${m}:${String(Math.round(seconds % 60)).padStart(2, "0")} long`;
+}
+
+function videoLine(video: ScoredVideo): string {
+  const published = video.publishedAt ? new Date(video.publishedAt) : null;
+  const day = published
+    ? published.toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" })
+    : "day unknown";
+  return (
+    `- [${video.videoId}] "${video.title}" — ${metricLine(video)}, ` +
+    `${video.outlierScore.toFixed(1)}x ${kindLabel(video)}, ${minutes(video.durationSeconds)}, ` +
+    `posted on a ${day}, ${Math.round(video.ageDays)} days old`
+  );
+}
+
+function median(values: number[]): number | null {
+  if (values.length === 0) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
+const words = (title: string) => title.trim().split(/\s+/).filter(Boolean).length;
+
+/**
+ * The differences between one breakout and its channel's typical videos,
+ * COMPUTED here rather than left for the model to notice. Left to itself the
+ * model wrote "much higher engagement than typical" with no figure in it — the
+ * one sentence a customer pays for, and it said nothing. Each line is a fact
+ * the "why" must stand on. Pure, so it is tested directly.
+ */
+export function measuredDifferences(target: ScoredVideo, typical: ScoredVideo[]): string[] {
+  const lines: string[] = [];
+  const views = target.viewCount ?? 0;
+  const typicalViews = median(typical.map((video) => video.viewCount ?? 0));
+  if (typicalViews) {
+    lines.push(
+      `Reach: ${views.toLocaleString("en-US")} against a typical ${Math.round(typicalViews).toLocaleString("en-US")} (${target.outlierScore.toFixed(1)}x the channel's median).`,
+    );
+  }
+
+  const typicalLength = median(
+    typical.map((video) => video.durationSeconds ?? 0).filter((seconds) => seconds > 0),
+  );
+  if (target.durationSeconds && typicalLength) {
+    const ratio = target.durationSeconds / typicalLength;
+    const verdict = ratio > 1.25 ? "longer than usual" : ratio < 0.8 ? "shorter than usual" : "about the usual length";
+    lines.push(`Length: ${minutes(target.durationSeconds)} against a typical ${minutes(typicalLength)}, ${verdict}.`);
+  }
+
+  const typicalWords = median(typical.map((video) => words(video.title)));
+  if (typicalWords) {
+    lines.push(`Title: ${words(target.title)} words against a typical ${Math.round(typicalWords)}.`);
+  }
+
+  const share = (test: (title: string) => boolean) =>
+    typical.length ? Math.round((typical.filter((video) => test(video.title)).length / typical.length) * 100) : 0;
+  const traits: [string, (title: string) => boolean][] = [
+    ["a number", (title) => /\d/.test(title)],
+    ["a question", (title) => title.includes("?")],
+    ["a colon or dash split", (title) => /[:|]| - | — /.test(title)],
+    ["an all-caps word", (title) => /\b[A-Z]{3,}\b/.test(title)],
+    ["an exclamation mark", (title) => title.includes("!")],
+  ];
+  // No baseline, no comparison: "0% of the typical titles" would be invented.
+  for (const [label, test] of typical.length ? traits : []) {
+    const has = test(target.title);
+    const pct = share(test);
+    // Only the traits where this title departs from the channel's habit.
+    if (has && pct < 50) lines.push(`Its title has ${label}; only ${pct}% of the typical titles do.`);
+    if (!has && pct >= 60) lines.push(`Its title has no ${label}, though ${pct}% of the typical titles do.`);
+  }
+
+  if (target.publishedAt) {
+    const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" });
+    const own = day(target.publishedAt);
+    const sameDay = typical.filter((video) => video.publishedAt && day(video.publishedAt) === own).length;
+    if (typical.length) lines.push(`Posted on a ${own}; ${sameDay} of ${typical.length} typical videos were.`);
+  }
+  return lines;
+}
+
+/**
+ * "Why did this video blow up, and write my version." The pitch since YouTube
+ * Studio's free Research tab (13 Nov 2026) started ranking outliers itself:
+ * finding the breakout is free now; explaining it and adapting it is not.
+ */
+export function buildRemakePrompt({
   channelTitle,
   outliers,
+  typical = [],
   webContext,
   extras,
-}: GenerateInput): string {
+  remakeOf,
+}: GenerateInput & { remakeOf: ScoredVideo }): string {
+  const wantsTitles = extras?.titleVariants ?? false;
+  const wantsThumbnails = extras?.thumbnailConcepts ?? false;
+  const others = outliers.filter((video) => video.videoId !== remakeOf.videoId).slice(0, 8);
+  const contextLines =
+    webContext.length > 0
+      ? webContext.map((entry) => `- ${entry.title} (${entry.url})\n  ${entry.excerpt}`).join("\n")
+      : "(none gathered — work from the video data alone)";
+  const NL = "\n";
+
+  return `One video on the channel "${channelTitle}" beat that channel's own normal by ${remakeOf.outlierScore.toFixed(1)}x. Work out WHY, then write the versions a different creator could make.
+
+THE VIDEO:
+${videoLine(remakeOf)}
+
+MEASURED DIFFERENCES (computed from the data; treat these as facts):
+${measuredDifferences(remakeOf, typical).map((line) => `- ${line}`).join(NL) || "(too little data to measure)"}
+
+THE CHANNEL'S TYPICAL VIDEOS (the baseline it beat):
+${typical.length > 0 ? typical.map(videoLine).join(NL) : "(not available)"}
+
+THE CHANNEL'S OTHER BREAKOUTS (for contrast — what they share with THE VIDEO, and what they do not):
+${others.length > 0 ? others.map(videoLine).join(NL) : "(none)"}
+
+WEB CONTEXT:
+${contextLines}
+
+Produce exactly ${REMAKE_IDEAS} ideas. Each is a DIFFERENT way for another creator to make their own version of THE VIDEO — a different angle, audience or format, never a copy of its title or premise.
+
+Rules:
+- Every idea's evidenceVideoIds starts with "${remakeOf.videoId}". Add other ids from the lists only when they genuinely support the idea.
+- NEVER write a video id inside "title", "angle", "reasoning" or "script". Refer to videos by TITLE in prose.
+- "reasoning" is WHY THE VIDEO WORKED. Start from the MEASURED DIFFERENCES and quote at least two of them with their numbers, then add what the topic itself explains (timeliness, a named product or person, a conflict) when the titles show it. Never write a vague line like "higher engagement than usual" — say the number. Say plainly when the data cannot tell you something. End with one sentence on why this version should carry that over.
+- "angle" is how THIS version differs from the original.
+- "confidence" is 0-100 and honest: one breakout is thinner evidence than five that share a pattern.
+
+"script" is a BEAT SHEET the creator can film from — structure, not narration. 250-350 words in this plain-text layout:
+
+HOOK (0:00-0:15)
+One or two lines.
+
+BEAT 1 — <name the beat> (0:15-1:10)
+...
+
+(five to seven beats, with timings that suit the original's length)
+
+CLOSE (m:ss-m:ss)
+How it lands, and ONE ask.
+
+Write beats as directions to a film-maker, never as sentences to read aloud.
+${extrasInstructions(wantsTitles, wantsThumbnails)}
+Return a JSON object of exactly this shape:
+{"ideas":[{"title":"...","angle":"...","reasoning":"...","script":"...","confidence":0,"evidenceVideoIds":["${remakeOf.videoId}"]${extrasShape(wantsTitles, wantsThumbnails)}}]}`;
+}
+
+export function buildPrompt(input: GenerateInput): string {
+  if (input.remakeOf) return buildRemakePrompt({ ...input, remakeOf: input.remakeOf });
+  const { channelTitle, outliers, webContext, extras } = input;
   const wantsTitles = extras?.titleVariants ?? false;
   const wantsThumbnails = extras?.thumbnailConcepts ?? false;
   const videoLines = outliers
     .map(
       (video) =>
         `- [${video.videoId}] "${video.title}" — ${metricLine(video)}, ` +
-        `${video.outlierScore}x ${kindLabel(video)}, ${Math.round(video.ageDays)} days old`,
+        `${video.outlierScore.toFixed(1)}x ${kindLabel(video)}, ${Math.round(video.ageDays)} days old`,
     )
     .join("\n");
 

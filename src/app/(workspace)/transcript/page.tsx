@@ -121,7 +121,7 @@ export default async function TranscriptPage() {
           />
           <p className="text-muted-foreground mt-3 text-xs">
             Uses auto-generated captions where the creator has not supplied their
-            own. Costs one scrape.
+            own. Costs one run.
           </p>
         </div>
 

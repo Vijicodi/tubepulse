@@ -26,7 +26,7 @@ export function CancelButton({ endsOn }: { endsOn: string | null }) {
 
     try {
       const response = await fetch("/api/billing/cancel", { method: "POST" });
-      const data = (await response.json()) as { message?: string; error?: string };
+      const data = (await response.json().catch(() => ({}))) as { message?: string; error?: string };
 
       if (!response.ok) {
         toast.error(data.error ?? "Could not cancel. Nothing has changed.");

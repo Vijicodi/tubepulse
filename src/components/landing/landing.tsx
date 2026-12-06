@@ -3,13 +3,13 @@ import {
   ArrowUpRight,
   Crosshair,
   FileSearch,
+  FileText,
   Gauge,
   Quote,
   Radar,
-  Ruler,
   Scale,
   Sparkles,
-  Workflow,
+  WandSparkles,
 } from "lucide-react";
 import { MagneticButton } from "@/components/landing/magnetic-button";
 import { OrbitField } from "@/components/landing/orbit-field";
@@ -45,8 +45,8 @@ const STEPS = [
   {
     icon: Radar,
     label: "01 / Collect",
-    title: "Paste a channel. Walk away.",
-    body: "Two to six minutes, running in the background. You get a live status card in under a second, then you are free to go and do literally anything else.",
+    title: "Paste a channel. Read it in seconds.",
+    body: "A YouTube channel is read straight from YouTube's own data, usually in under ten seconds. Instagram takes a few minutes and runs in the background, so you can close the tab.",
   },
   {
     icon: Crosshair,
@@ -63,8 +63,8 @@ const STEPS = [
 ];
 
 const STATS = [
-  { value: 2, suffix: "–6 min", label: "For a full channel pull" },
-  { value: 8, suffix: " ideas", label: "Each one with citations" },
+  { value: 10, suffix: " sec", label: "Usual time to read a YouTube channel" },
+  { value: 8, suffix: " ideas", label: "At most, each one with citations" },
   { value: 1, suffix: " project", label: "Everything hangs off it" },
 ];
 
@@ -85,14 +85,14 @@ const CAPABILITIES = [
     body: "The model's own number, unrounded. A 41% stays a 41% rather than being quietly promoted to a recommendation.",
   },
   {
-    icon: Workflow,
-    title: "Nothing blocks",
-    body: "Slow work goes to a queue. Close the tab, make tea, come back — the scrape got on with it.",
+    icon: WandSparkles,
+    title: "Why it worked, then yours",
+    body: "Pick any breakout. TubePulse sets it against the channel's normal uploads (reach, length, title, posting day), says what was different, and writes three versions you could film.",
   },
   {
-    icon: Ruler,
-    title: "Scored against itself",
-    body: "A million views means nothing without a baseline. Every video is measured against its own channel's median, so a big channel's flop cannot masquerade as a hit.",
+    icon: FileText,
+    title: "Any video's words",
+    body: "Paste one video and get its full transcript plus a few lines on what it covers, so you can study a competitor's structure without sitting through it.",
   },
   {
     icon: Quote,
@@ -119,7 +119,7 @@ const FAQS = [
   },
   {
     q: "How long does a channel take?",
-    a: "Two to six minutes for a full pull, running in the background so you can close the tab. If a scrape returns 480 of 500 videos that is a success — the dropped ones are counted and logged, not silently ignored.",
+    a: "A YouTube channel usually takes under ten seconds, because it is read from YouTube's own data. Instagram takes a few minutes and runs in the background, so you can close the tab. Videos that come back malformed are counted and logged, not silently dropped.",
   },
   {
     q: "What happens to my research?",
@@ -177,9 +177,8 @@ export function Landing({ signedIn = false }: { signedIn?: boolean }) {
           <div className="rule-brand mx-auto mt-12 w-40" aria-hidden />
 
           <p className="text-muted-foreground mx-auto mt-10 max-w-xl text-lg leading-relaxed text-balance">
-            Paste a channel. We pull their real numbers, find the videos that quietly
-            beat their own median, and hand you ranked ideas with the receipts
-            still stapled on.
+            YouTube shows you which video blew up. TubePulse shows you why it
+            worked, and writes your version, with the receipts still stapled on.
           </p>
 
           <div className="mt-11 flex flex-wrap items-center justify-center gap-4">
@@ -252,11 +251,21 @@ export function Landing({ signedIn = false }: { signedIn?: boolean }) {
               <span className="display-accent">No guesswork.</span>
             </h2>
             <div className="rule-brand mt-9 w-24" aria-hidden />
+            {/* Progress rail: which of the three steps is on screen. Driven by
+                the same pinned timeline as the steps (scroll-choreography). */}
+            <ol className="mt-10 hidden flex-col gap-3 lg:flex" aria-hidden>
+              {STEPS.map((step) => (
+                <li key={step.label} data-pin-tick className="flex items-center gap-4 opacity-35">
+                  <span className="bg-brand-gradient h-px w-8" />
+                  <span className="label-mono text-foreground">{step.label}</span>
+                </li>
+              ))}
+            </ol>
           </div>
 
           {/* Each step occupies the same cell and cross-fades on scroll while
               the section is pinned. */}
-          <div className="relative min-h-[24rem]">
+          <div data-pin-steps className="relative min-h-[24rem]">
             {STEPS.map((step) => (
               <article
                 key={step.label}

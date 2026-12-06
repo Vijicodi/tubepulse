@@ -134,7 +134,7 @@ export default async function OutliersPage() {
   return (
     <WorkspacePanel
       title="Outliers"
-      description="Score is views ÷ that channel's own median. 1.0 is typical for them; 3.0 is three times their normal."
+      description="Score is a video's views divided by that channel's own median. 1.0 is typical for them; 3.0 is three times their normal."
     >
       {nothingYet ? (
         <EmptyState>
@@ -176,7 +176,7 @@ export default async function OutliersPage() {
                 ) : (
                   <div className="flex flex-col gap-6">
                     <ScoreStrip videos={group.strip} />
-                    <VideoTable videos={group.videos} />
+                    <VideoTable videos={group.videos} remake />
                   </div>
                 )}
               </ChannelSection>

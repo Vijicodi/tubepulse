@@ -159,7 +159,7 @@ export default async function IdeaLabPage() {
                   <h3 className="truncate font-semibold tracking-tight">
                     {group.name}
                   </h3>
-                  <p className="text-muted-foreground font-mono text-xs">
+                  <p className="text-muted-foreground tabular-nums text-xs">
                     {group.handle} ·{" "}
                     {group.ideas.length === 0
                       ? "no ideas yet"
